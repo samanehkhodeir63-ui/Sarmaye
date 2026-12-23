@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>امپراتوری سرمایه | Crypto Empire 3D</title>
+<style>
+@import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Vazirmatn',Tahoma,sans-serif;background:#071022;color:#fff;user-select:none;direction:rtl}
+
+/* صفحه آفلاین */
+#offline-screen{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 40%,#162859,#050a18);display:flex;align-items:center;justify-content:center}
+#offline-screen.hidden{display:none}
+.offline-box{text-align:center;padding:36px 28px;background:rgba(12,22,51,.95);border:2px solid #f5c542;border-radius:24px;box-shadow:0 0 50px rgba(245,197,66,.35);max-width:90%}
+.offline-icon{font-size:60px;animation:pulse 1.8s infinite}
+.offline-box h2{color:#f5c542;margin:14px 0 8px}
+.offline-box p{color:#b8c4e0;font-size:14px;line-height:1.8}
+.offline-box button{margin-top:18px;padding:12px 32px;background:linear-gradient(135deg,#f5c542,#d4a017);color:#1a1206;border:none;border-radius:14px;font-family:inherit;font-weight:bold;font-size:15px;cursor:pointer}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.92)}}
+
+/* ===== HUD بالا ===== */
+#hud{position:fixed;top:0;right:0;left:0;z-index:100;display:flex;align-items:center;gap:6px;padding:8px 10px;background:linear-gradient(180deg,rgba(9,18,42,.98),rgba(9,18,42,.82));border-bottom:2px solid #f5c542;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.avatar-box{position:relative;display:flex;flex-direction:column;align-items:center;background:linear-gradient(160deg,#2a3f88,#142252);border:2px solid #f5c542;border-radius:14px;padding:3px 6px;min-width:56px;box-shadow:0 0 12px rgba(245,197,66,.3)}
+.avatar-art{width:38px;height:38px;border-radius:10px;overflow:hidden}
+.avatar-lv{font-size:10px;font-weight:900;color:#1a1206;background:linear-gradient(90deg,#f5c542,#ffe680);padding:1px 8px;border-radius:8px;margin-top:3px;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.vip-badge{position:absolute;bottom:-12px;right:-6px;font-size:8px;font-weight:bold;color:#1a1206;background:linear-gradient(135deg,#ffdf7e,#f5c542);padding:1px 6px;border-radius:6px;border:1px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.hud-stats{flex:1;display:flex;flex-direction:column;gap:4px;margin-right:4px}
+.stat-row{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#13224d,#1b2f68);border:1.5px solid rgba(245,197,66,.45);border-radius:12px;padding:3px 8px;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.stat-icon{width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.stat-val{flex:1;font-size:12px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.stat-val.gold{color:#ffd75e}
+.stat-add{width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#5ef07a,#1ca83d);color:#063312;border:1.5px solid #fff;font-size:14px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 0 8px rgba(46,204,113,.6)}
+.hud-side{display:flex;flex-direction:column;gap:4px;align-items:center}
+.top-mini-row{display:flex;gap:4px}
+.side-btn{background:linear-gradient(160deg,#233b80,#101d46);border:1.5px solid #f5c542;border-radius:10px;padding:4px 6px;color:#f5c542;font-size:14px;cursor:pointer;font-family:inherit;min-width:38px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.side-btn small{display:block;font-size:7px;color:#d8e2ff;margin-top:1px}
+.contest-timer{font-size:9px;color:#5ef07a;font-weight:bold;background:rgba(0,0,0,.6);padding:1px 6px;border-radius:6px;border:1px solid rgba(94,240,122,.4);margin-top:1px}
+
+/* ===== مپ سه‌بعدی ثابت ===== */
+#map-stage{position:fixed;top:72px;right:0;left:0;bottom:60px;overflow:hidden;background:#091326}
+#map-scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* نقاط کلیک ساختمان‌ها */
+.hotspot{position:absolute;transform:translate(-50%,-50%);cursor:pointer;z-index:10;display:flex;flex-direction:column;align-items:center;transition:transform .2s cubic-bezier(.2,1.4,.4,1)}
+.hotspot:hover{transform:translate(-50%,-50%) scale(1.09)}
+.hotspot:active{transform:translate(-50%,-50%) scale(.95)}
+.hotspot .b-sign{position:absolute;top:4px;left:50%;transform:translateX(-50%);padding:2px 12px;border-radius:10px;font-size:12px;font-weight:900;color:#fff;background:linear-gradient(180deg,#1b2f68,#0c1738);border:1.5px solid #f5c542;box-shadow:0 4px 12px rgba(0,0,0,.7);white-space:nowrap;z-index:5;text-shadow:0 1px 2px #000}
+.hotspot.buy .b-sign{background:linear-gradient(180deg,#7a5510,#3d2804);border-color:#ffd75e}
+.hotspot.sell .b-sign{background:linear-gradient(180deg,#5c1a7a,#2c093d);border-color:#d88aff}
+.hotspot.invest .b-sign{background:linear-gradient(180deg,#8a4f10,#422104);border-color:#ffd75e}
+.hotspot.realestate .b-sign{background:linear-gradient(180deg,#1b3366,#0d1a38);border-color:#5ea8ff}
+.hotspot.factory .b-sign{background:linear-gradient(180deg,#1b3366,#0d1a38);border-color:#5ea8ff}
+.hotspot.exchange .b-sign{background:linear-gradient(180deg,#1b3366,#0d1a38);border-color:#5ea8ff}
+
+/* ===== منوی پایین ===== */
+#bottom-nav{position:fixed;bottom:0;right:0;left:0;z-index:100;display:flex;gap:5px;padding:6px 8px;background:linear-gradient(0deg,#09122b 85%,rgba(9,18,43,.9));border-top:2px solid #f5c542;box-shadow:0 -4px 20px rgba(0,0,0,.6)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;border-radius:12px;background:linear-gradient(180deg,#1c2f63,#101c42);border:1.5px solid rgba(245,197,66,.35);color:#c8d6f8;font-size:19px;cursor:pointer;font-family:inherit;position:relative;transition:transform .15s ease}
+.nav-btn span{font-size:9px;margin-top:2px;color:#c8d6f8;font-weight:bold}
+.nav-btn.active{background:linear-gradient(180deg,#ffe07d,#d49b17);color:#1a1206;border-color:#fff;box-shadow:0 0 16px rgba(245,197,66,.6);transform:translateY(-2px)}
+.nav-btn.active span{color:#1a1206;font-weight:900}
+.nav-badge{position:absolute;top:2px;right:4px;background:#ff3b30;color:#fff;font-size:9px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;border:1px solid #fff}
+
+/* ===== پنل‌ها (دقیقاً طبق عکس) ===== */
+.panel{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:10px}
+.panel.hidden{display:none}
+.panel-backdrop{position:absolute;inset:0;background:rgba(4,9,22,.82);backdrop-filter:blur(5px)}
+.panel-box{position:relative;z-index:2;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;background:linear-gradient(180deg,#101e46 0%,#08112b 100%);border:2.5px solid #f5c542;border-radius:22px;padding:0 0 16px;box-shadow:0 0 50px rgba(0,0,0,.85),0 0 25px rgba(245,197,66,.3);animation:popIn .28s cubic-bezier(.2,1.3,.5,1)}
+.panel-box::-webkit-scrollbar{width:5px}
+.panel-box::-webkit-scrollbar-thumb{background:#f5c542;border-radius:4px}
+@keyframes popIn{from{opacity:0;transform:scale(.88) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.panel-close{position:absolute;top:10px;left:10px;z-index:20;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#d93838,#871515);border:2px solid #fff;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+
+/* هدر رنگی داخل پنل */
+.panel-top-banner{position:relative;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:18px 18px 0 0;border-bottom:2px solid rgba(255,255,255,.2)}
+.panel-top-banner.buy{background:linear-gradient(135deg,#c9860e,#4a2c00)}
+.panel-top-banner.sell{background:linear-gradient(135deg,#7b24a8,#2e0942)}
+.panel-top-banner.realestate{background:linear-gradient(135deg,#8f2412,#3b0d06)}
+.panel-top-banner.factory{background:linear-gradient(135deg,#3c2b7a,#18103b)}
+.panel-top-banner.exchange{background:linear-gradient(135deg,#154594,#09204d)}
+.panel-badge-circle{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff2a6,#e69b00);border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#4a2800;box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 15px rgba(255,215,94,.7);flex-shrink:0}
+.panel-top-banner.sell .panel-badge-circle{background:radial-gradient(circle at 30% 30%,#ff9cf0,#b81d94);color:#fff}
+.panel-title{font-size:17px;font-weight:900;color:#ffe282;text-shadow:0 2px 4px rgba(0,0,0,.7)}
+.panel-sub{font-size:11px;color:#e0e8ff;margin-top:2px}
+
+/* تصویرسازی سه‌بعدی بالای پنل */
+.panel-hero-art{position:relative;height:125px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 80%,rgba(70,130,255,.28),transparent 70%);overflow:hidden;border-bottom:1px solid rgba(245,197,66,.25)}
+.panel-hero-art svg{height:118px;width:auto;filter:drop-shadow(0 8px 12px rgba(0,0,0,.6))}
+
+/* باکس موجودی */
+.balance-box{margin:10px 14px;display:flex;align-items:center;justify-content:center;gap:10px;padding:9px 14px;background:linear-gradient(180deg,#0d1736,#070e24);border:1.5px solid #f5c542;border-radius:14px;box-shadow:inset 0 0 12px rgba(0,0,0,.8)}
+.balance-box .lbl{font-size:12px;color:#b8c8f0}
+.balance-box .val{font-size:19px;font-weight:900;color:#ffd75e;text-shadow:0 0 8px rgba(255,215,94,.4)}
+
+/* ردیف دارایی */
+.panel-inner{padding:0 12px}
+.asset-row{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:8px;background:linear-gradient(180deg,#162652,#0c1636);border:1.5px solid rgba(255,255,255,.18);border-radius:14px;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.asset-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.asset-icon svg{width:36px;height:36px}
+.asset-info{flex:1}
+.asset-name{font-size:13px;font-weight:800;color:#fff}
+.asset-price{font-size:12px;color:#d0dcff;margin-top:1px;font-weight:bold}
+.asset-change{font-size:10px;font-weight:900;margin-top:1px}
+.chg-up{color:#5ef07a}
+.chg-down{color:#ff6b6b}
+.btn-buy{min-width:72px;padding:8px 14px;border-radius:11px;border:1.5px solid #9affb5;background:linear-gradient(180deg,#3be06e,#15993b);color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(21,153,59,.5),inset 0 1px 0 rgba(255,255,255,.4);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.btn-buy:active,.btn-sell:active{transform:scale(.94)}
+.btn-buy:disabled{opacity:.4;filter:grayscale(.7)}
+.btn-sell{min-width:72px;padding:8px 14px;border-radius:11px;border:1.5px solid #9affb5;background:linear-gradient(180deg,#3be06e,#15993b);color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(21,153,59,.5)}
+.btn-sell:disabled{opacity:.4;filter:grayscale(.7)}
+
+/* باکس دارایی‌های شما در قلعه فروش */
+.holdings-box{margin-bottom:10px;padding:10px 14px;background:linear-gradient(180deg,#241442,#140a29);border:1.5px solid #c04ae8;border-radius:14px;box-shadow:inset 0 0 15px rgba(0,0,0,.7)}
+.holdings-box h4{font-size:12px;color:#eab8ff;margin-bottom:6px;text-align:center;border-bottom:1px solid rgba(192,74,232,.3);padding-bottom:4px}
+.holding-line{display:flex;justify-content:space-between;font-size:12px;color:#fff;padding:2px 0;font-weight:bold}
+.holding-line b{color:#ffd75e}
+
+/* دکمه‌های بزرگ پایین */
+.big-btn{width:100%;padding:12px;border-radius:14px;border:1.5px solid #fff;font-family:inherit;font-size:14px;font-weight:900;cursor:pointer;margin-top:8px;background:linear-gradient(180deg,#ffe078,#d49a14);color:#1a1206;box-shadow:0 4px 15px rgba(212,154,20,.45),inset 0 1px 0 rgba(255,255,255,.6);text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.big-btn.purple{background:linear-gradient(180deg,#d95eff,#7c1bb8);color:#fff;border-color:#f0b8ff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.big-btn.green{background:linear-gradient(180deg,#4ef07a,#169e3c);color:#fff;border-color:#b8ffca;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.big-btn:active{transform:scale(.97)}
+
+/* کارت‌های آمار */
+.stat-cards{display:flex;gap:8px;margin-bottom:10px}
+.stat-card{flex:1;text-align:center;padding:8px;background:linear-gradient(180deg,#0e1a3e,#070f26);border:1.5px solid #f5c542;border-radius:12px;box-shadow:inset 0 0 10px rgba(0,0,0,.7)}
+.stat-card .num{font-size:16px;font-weight:900;color:#ffd75e}
+.stat-card .lbl{font-size:10px;color:#c0d0f5;margin-top:2px}
+
+/* کارت خرید/فروش ملک */
+.trade-cards{display:flex;gap:10px;margin-bottom:10px}
+.trade-card{flex:1;padding:10px;border-radius:14px;text-align:center;border:2px solid;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.trade-card.buy-card{background:linear-gradient(180deg,#134a25,#082912);border-color:#5ef07a}
+.trade-card.sell-card{background:linear-gradient(180deg,#6b280d,#331104);border-color:#ff9d42}
+.trade-card .t-lbl{font-size:11px;font-weight:bold;color:#fff}
+.trade-card .t-price{font-size:13px;font-weight:900;color:#ffd75e;margin:4px 0}
+.trade-card .btn-buy,.trade-card .btn-sell{width:100%;margin-top:2px}
+
+/* آیتم‌های کارخانه */
+.factory-items{display:flex;gap:6px;margin-bottom:10px}
+.factory-item{flex:1;text-align:center;padding:8px 4px;background:linear-gradient(180deg,#1c2c63,#101b42);border:1.5px solid #5a78c8;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.factory-item svg{width:32px;height:32px}
+.factory-item small{font-size:9px;color:#d0dcff;font-weight:bold}
+
+/* نمودار بورس */
+.chart-box{background:#060d20;border:1.5px solid #3a5a9e;border-radius:14px;padding:8px;margin-bottom:10px;box-shadow:inset 0 0 15px rgba(0,0,0,.9)}
+.chart-box canvas{width:100%;height:105px;display:block}
+
+/* توست و دستاورد */
+.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:900;padding:10px 22px;border-radius:14px;background:rgba(12,24,58,.97);border:2px solid #f5c542;color:#ffd75e;font-size:13px;font-weight:bold;box-shadow:0 0 24px rgba(245,197,66,.45);animation:toastIn .25s ease}
+.toast.hidden{display:none}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+
+@media (max-width:400px){
+.stat-val{font-size:11px}
+.panel-top-banner{padding:10px 12px}
+.panel-title{font-size:15px}
+.asset-row{padding:6px 8px}
+.asset-icon{width:32px;height:32px}
+.asset-icon svg{width:30px;height:30px}
+}
+</style>
+</head>
+<body>
+
+<!-- صفحه آفلاین -->
+<div id="offline-screen" class="hidden">
+  <div class="offline-box">
+    <div class="offline-icon">📡</div>
+    <h2>اتصال اینترنت قطع است</h2>
+    <p>برای ورود به بازی سرمایه‌گذاری، لطفاً اینترنت خود را روشن کنید.</p>
+    <button onclick="location.reload()">تلاش مجدد</button>
+  </div>
+</div>
+
+<!-- HUD بالا -->
+<header id="hud">
+  <div class="avatar-box">
+    <div class="avatar-art">
+      <svg viewBox="0 0 40 40"><rect width="40" height="40" rx="8" fill="#3b5cb8"/><circle cx="20" cy="15" r="7" fill="#ffdbac"/><path d="M8 36c0-8 6-12 12-12s12 4 12 12" fill="#1d2b5e"/><path d="M13 13c2-5 12-5 14 0" stroke="#111" stroke-width="3" fill="none"/><circle cx="17" cy="15" r="1.5" fill="#111"/><circle cx="23" cy="15" r="1.5" fill="#111"/></svg>
+    </div>
+    <div class="avatar-lv" id="hud-level">Lv.30</div>
+    <div class="vip-badge">VIP</div>
+  </div>
+  <div class="hud-stats">
+    <div class="stat-row"><span class="stat-icon">🪙</span><span class="stat-val gold" id="hud-coins">۱۲,۸۵۰,۷۵۰</span><button class="stat-add" onclick="addCoins()">+</button></div>
+    <div class="stat-row"><span class="stat-icon">💎</span><span class="stat-val" id="hud-gems">۸,۴۲۰</span><button class="stat-add" onclick="addGems()">+</button></div>
+    <div class="stat-row"><span class="stat-icon">⚡</span><span class="stat-val" id="hud-energy">۱۵۰/۱۵۰</span><button class="stat-add" onclick="addEnergy()">+</button></div>
+  </div>
+  <div class="hud-side">
+    <button class="side-btn" onclick="openPanel('settings')">⚙️<small>تنظیمات</small></button>
+    <div class="contest-timer" id="contest-timer">01:12:45</div>
+  </div>
+</header>
+
+<!-- نقشه سه‌بعدی ثابت -->
+<div id="map-stage">
+  <svg id="map-scene" viewBox="0 0 600 820" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0c47a8"/><stop offset="45%" stop-color="#2c84e8"/><stop offset="100%" stop-color="#8fd4ff"/>
+      </linearGradient>
+      <linearGradient id="groundG" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#3aa84a"/><stop offset="50%" stop-color="#278238"/><stop offset="100%" stop-color="#195c26"/>
+      </linearGradient>
+      <linearGradient id="waterG" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#1d78d8"/><stop offset="50%" stop-color="#4bb2ff"/><stop offset="100%" stop-color="#1960b8"/>
+      </linearGradient>
+      <radialGradient id="glowGold" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffe680" stop-opacity=".85"/><stop offset="100%" stop-color="#ffe680" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="glowPurple" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#d47aff" stop-opacity=".85"/><stop offset="100%" stop-color="#d47aff" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="glowBlue" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#66b8ff" stop-opacity=".8"/><stop offset="100%" stop-color="#66b8ff" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+
+    <!-- آسمان و شهر پس‌زمینه -->
+    <rect width="600" height="270" fill="url(#skyG)"/>
+    <!-- خورشید و پرتو -->
+    <circle cx="500" cy="55" r="45" fill="#fff6b8" opacity=".85"/>
+    <circle cx="500" cy="55" r="75" fill="#fff6b8" opacity=".22"/>
+    <!-- ابرها -->
+    <g fill="#fff" opacity=".88">
+      <ellipse cx="110" cy="48" rx="46" ry="15"/><ellipse cx="145" cy="38" rx="30" ry="12"/>
+      <ellipse cx="340" cy="40" rx="52" ry="16"/><ellipse cx="380" cy="30" rx="34" ry="12"/>
+    </g>
+    <!-- خط افق برج‌های شهر سه‌بعدی -->
+    <g opacity=".92">
+      <rect x="10" y="140" width="44" height="115" fill="#2c5ca8"/><rect x="10" y="140" width="16" height="115" fill="#4a7cc8"/>
+      <rect x="60" y="110" width="38" height="145" fill="#3868b8"/><rect x="60" y="110" width="14" height="145" fill="#5c8ee0"/>
+      <rect x="105" y="155" width="48" height="100" fill="#274f96"/><rect x="105" y="155" width="16" height="100" fill="#4472be"/>
+      <rect x="165" y="125" width="40" height="130" fill="#3462b0"/>
+      <rect x="415" y="145" width="44" height="110" fill="#2c5ca8"/><rect x="415" y="145" width="15" height="110" fill="#4a7cc8"/>
+      <rect x="470" y="115" width="42" height="140" fill="#3868b8"/><rect x="470" y="115" width="15" height="140" fill="#5c8ee0"/>
+      <rect x="520" y="150" width="50" height="105" fill="#274f96"/><rect x="520" y="150" width="17" height="105" fill="#4472be"/>
+    </g>
+    <!-- پنجره‌های برج‌های شهر -->
+    <g fill="#ffe882" opacity=".75">
+      <rect x="78" y="122" width="6" height="9"/><rect x="78" y="140" width="6" height="9"/><rect x="78" y="158" width="6" height="9"/>
+      <rect x="490" y="128" width="6" height="9"/><rect x="490" y="146" width="6" height="9"/><rect x="490" y="164" width="6" height="9"/>
+      <rect x="28" y="152" width="6" height="9"/><rect x="28" y="170" width="6" height="9"/>
+      <rect x="540" y="162" width="6" height="9"/><rect x="540" y="180" width="6" height="9"/>
+    </g>
+
+    <!-- زمین ایزومتریک سبز -->
+    <polygon points="0,250 600,250 600,820 0,820" fill="url(#groundG)"/>
+    <!-- رودخانه ایزومتریک -->
+    <polygon points="0,540 190,620 380,740 380,820 0,820" fill="url(#waterG)" opacity=".9"/>
+    <path d="M0,540 Q110,580 190,620 T380,740" stroke="#a8e0ff" stroke-width="3" fill="none" opacity=".6"/>
+
+    <!-- بلوک‌های جاده ایزومتریک سه‌بعدی -->
+    <!-- جاده مورب ۱ -->
+    <polygon points="0,410 380,230 420,250 40,435" fill="#4e5a75"/>
+    <polygon points="40,435 420,250 420,262 40,447" fill="#323b52"/>
+    <g stroke="#ffe680" stroke-width="3" stroke-dasharray="14 12" opacity=".85">
+      <line x1="20" y1="422" x2="400" y2="240"/>
+    </g>
+    <!-- جاده مورب ۲ -->
+    <polygon points="220,195 600,395 600,422 200,212" fill="#525e7a"/>
+    <polygon points="200,212 600,422 600,434 185,218" fill="#323b52"/>
+    <g stroke="#ffe680" stroke-width="3" stroke-dasharray="14 12" opacity=".85">
+      <line x1="220" y1="204" x2="600" y2="408"/>
+    </g>
+    <!-- جاده افقی پایین -->
+    <polygon points="0,660 600,660 600,715 0,715" fill="#47526b"/>
+    <polygon points="0,715 600,715 600,725 0,725" fill="#2c3348"/>
+    <line x1="0" y1="688" x2="600" y2="688" stroke="#ffe680" stroke-width="3.5" stroke-dasharray="18 14" opacity=".85"/>
+
+    <!-- درخت‌های ایزومتریک سه‌بعدی -->
+    <g>
+      <!-- درخت ۱ -->
+      <rect x="82" y="442" width="8" height="20" fill="#5c3818"/>
+      <circle cx="86" cy="432" r="24" fill="#1d6e2b"/><circle cx="78" cy="428" r="16" fill="#2e9640"/><circle cx="92" cy="422" r="12" fill="#52c465"/>
+      <!-- درخت ۲ -->
+      <rect x="480" y="535" width="8" height="20" fill="#5c3818"/>
+      <circle cx="484" cy="525" r="25" fill="#1d6e2b"/><circle cx="476" cy="520" r="17" fill="#2e9640"/><circle cx="492" cy="514" r="13" fill="#52c465"/>
+      <!-- درخت ۳ -->
+      <rect x="45" y="608" width="8" height="18" fill="#5c3818"/>
+      <circle cx="49" cy="598" r="22" fill="#1d6e2b"/><circle cx="42" cy="594" r="15" fill="#2e9640"/><circle cx="56" cy="589" r="11" fill="#52c465"/>
+      <!-- درخت ۴ -->
+      <rect x="520" y="440" width="8" height="18" fill="#5c3818"/>
+      <circle cx="524" cy="430" r="22" fill="#1d6e2b"/><circle cx="518" cy="425" r="15" fill="#2e9640"/>
+    </g>
+
+    <!-- هاله نور زیر ساختمان‌ها -->
+    <ellipse cx="155" cy="375" rx="75" ry="32" fill="url(#glowGold)" opacity=".55"/>
+    <ellipse cx="445" cy="360" rx="75" ry="32" fill="url(#glowPurple)" opacity=".55"/>
+    <ellipse cx="300" cy="455" rx="90" ry="40" fill="url(#glowGold)" opacity=".65"/>
+    <ellipse cx="145" cy="595" rx="75" ry="32" fill="url(#glowBlue)" opacity=".45"/>
+    <ellipse cx="435" cy="610" rx="80" ry="34" fill="url(#glowBlue)" opacity=".45"/>
+    <ellipse cx="295" cy="315" rx="80" ry="34" fill="url(#glowBlue)" opacity=".55"/>
+
+    <!-- =====================================================
+         ساختمان ۱: قلعه خرید (ایزومتریک طلایی/آبی با ₿)
+         ===================================================== -->
+    <g transform="translate(75,250)">
+      <!-- سایه -->
+      <polygon points="20,122 95,142 155,112 80,92" fill="#000" opacity=".45"/>
+      <!-- بدنه اصلی سه‌بعدی -->
+      <polygon points="30,65 85,92 85,135 30,108" fill="#d48a14"/>
+      <polygon points="85,92 140,65 140,108 85,135" fill="#9c5f08"/>
+      <!-- طبقه دوم -->
+      <polygon points="42,38 85,60 85,92 42,70" fill="#f5b82e"/>
+      <polygon points="85,60 128,38 128,70 85,92" fill="#bf820c"/>
+      <!-- سقف طلایی -->
+      <polygon points="42,38 85,15 128,38 85,60" fill="#ffe478"/>
+      <!-- پنجره‌های ایزومتریک -->
+      <polygon points="44,74 56,80 56,94 44,88" fill="#8ce0ff"/>
+      <polygon points="62,83 74,89 74,103 62,97" fill="#8ce0ff"/>
+      <polygon points="98,80 110,74 110,88 98,94" fill="#5ab8f0"/>
+      <polygon points="114,72 126,66 126,80 114,86" fill="#5ab8f0"/>
+      <!-- نشان بزرگ ₿ روی سقف -->
+      <circle cx="85" cy="38" r="26" fill="url(#glowGold)"/>
+      <circle cx="85" cy="38" r="19" fill="#f7931a" stroke="#fff" stroke-width="2.5"/>
+      <text x="85" y="46" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" font-family="Arial">₿</text>
+    </g>
+
+    <!-- =====================================================
+         ساختمان ۲: قلعه فروش (ایزومتریک بنفش با $)
+         ===================================================== -->
+    <g transform="translate(365,235)">
+      <!-- سایه -->
+      <polygon points="20,122 95,142 155,112 80,92" fill="#000" opacity=".45"/>
+      <!-- بدنه بنفش -->
+      <polygon points="30,62 85,88 85,134 30,108" fill="#9c28c8"/>
+      <polygon points="85,88 140,62 140,108 85,134" fill="#68148c"/>
+      <!-- طبقه بالا -->
+      <polygon points="45,36 85,56 85,88 45,68" fill="#c44ef0"/>
+      <polygon points="85,56 125,36 125,68 85,88" fill="#8724b0"/>
+      <!-- سقف بنفش -->
+      <polygon points="45,36 85,16 125,36 85,56" fill="#e28aff"/>
+      <!-- پنجره‌ها -->
+      <polygon points="44,72 58,78 58,92 44,86" fill="#ffe680"/>
+      <polygon points="64,81 78,87 78,101 64,95" fill="#ffe680"/>
+      <polygon points="98,78 112,72 112,86 98,92" fill="#ffd24a"/>
+      <polygon points="116,70 130,64 130,78 116,84" fill="#ffd24a"/>
+      <!-- علامت $ درخشان -->
+      <circle cx="85" cy="36" r="26" fill="url(#glowPurple)"/>
+      <circle cx="85" cy="36" r="19" fill="#e6399b" stroke="#fff" stroke-width="2.5"/>
+      <text x="85" y="45" text-anchor="middle" font-size="25" font-weight="900" fill="#fff" font-family="Arial">$</text>
+    </g>
+
+    <!-- =====================================================
+         ساختمان ۳: قلعه سرمایه‌گذاری (قصر سلطنتی طلایی وسط)
+         ===================================================== -->
+    <g transform="translate(200,330)">
+      <!-- سایه بزرگ -->
+      <polygon points="10,135 100,165 190,128 100,98" fill="#000" opacity=".5"/>
+      <!-- بدنه قصر -->
+      <polygon points="28,68 100,104 100,155 28,118" fill="#e6a822"/>
+      <polygon points="100,104 172,68 172,118 100,155" fill="#ad7608"/>
+      <!-- برجک چپ -->
+      <polygon points="18,52 42,64 42,112 18,100" fill="#ffd254"/>
+      <polygon points="18,52 30,28 42,52 30,62" fill="#ff9d2e"/>
+      <!-- برجک راست -->
+      <polygon points="158,52 182,64 182,112 158,100" fill="#ffd254"/>
+      <polygon points="158,52 170,28 182,52 170,62" fill="#ff9d2e"/>
+      <!-- گنبد طلایی مرکزی -->
+      <path d="M62,62 Q100,4 138,62 Z" fill="#ffe478" stroke="#fff" stroke-width="2"/>
+      <rect x="96" y="6" width="8" height="18" fill="#ffd75e"/>
+      <circle cx="100" cy="6" r="5" fill="#fff4a6"/>
+      <!-- دروازه اصلی -->
+      <polygon points="84,112 100,120 100,155 84,147" fill="#4a2800"/>
+      <polygon points="100,120 116,112 116,147 100,155" fill="#2e1800"/>
+      <!-- پنجره‌های نورانی -->
+      <polygon points="44,92 58,99 58,114 44,107" fill="#fff4a6"/>
+      <polygon points="142,92 156,85 156,100 142,107" fill="#fff4a6"/>
+      <polygon points="68,104 80,110 80,124 68,118" fill="#fff4a6"/>
+      <polygon points="120,104 132,98 132,112 120,118" fill="#fff4a6"/>
+    </g>
+
+    <!-- =====================================================
+         ساختمان ۴: قلعه املاک (ویلای سقف قرمز ایزومتریک)
+         ===================================================== -->
+    <g transform="translate(70,480)">
+      <!-- سایه -->
+      <polygon points="15,125 90,148 162,115 85,92" fill="#000" opacity=".48"/>
+      <!-- دیوارهای سفید/کرم -->
+      <polygon points="28,72 86,100 86,138 28,110" fill="#f5e6cc"/>
+      <polygon points="86,100 144,72 144,110 86,138" fill="#cbb696"/>
+      <!-- سقف شیب‌دار قرمز -->
+      <polygon points="20,72 86,38 152,72 86,104" fill="#d93829"/>
+      <polygon points="20,72 86,38 86,104" fill="#f04e3e"/>
+      <!-- شیروانی و پنجره‌ها -->
+      <polygon points="42,86 56,93 56,108 42,101" fill="#ffd75e"/>
+      <polygon points="64,97 78,104 78,119 64,112" fill="#ffd75e"/>
+      <polygon points="98,96 112,89 112,104 98,111" fill="#ffd75e"/>
+      <polygon points="120,85 134,78 134,93 120,100" fill="#ffd75e"/>
+      <!-- در چوبی -->
+      <polygon points="78,118 92,125 92,138 78,131" fill="#6b3e16"/>
+      <!-- دودکش -->
+      <rect x="112" y="38" width="10" height="24" fill="#a83224"/>
+      <polygon points="112,38 117,32 122,38" fill="#ff6b57"/>
+    </g>
+
+    <!-- =====================================================
+         ساختمان ۵: قلعه کارخانه (کارخانه + دودکش‌های راه‌راه)
+         ===================================================== -->
+    <g transform="translate(350,500)">
+      <!-- سایه -->
+      <polygon points="10,130 95,152 172,118 88,95" fill="#000" opacity=".48"/>
+      <!-- سالن کارخانه -->
+      <polygon points="22,75 92,108 92,146 22,113" fill="#6882a8"/>
+      <polygon points="92,108 158,75 158,113 92,146" fill="#415678"/>
+      <!-- سقف دندانه‌دار -->
+      <polygon points="22,75 50,48 75,61 75,94 22,75" fill="#859ec4"/>
+      <polygon points="75,94 115,74 140,48 158,75 92,108" fill="#5e769c"/>
+      <!-- دودکش ۱ (راه‌راه قرمز/سفید) -->
+      <rect x="42" y="10" width="14" height="52" fill="#f0f0f0" stroke="#222" stroke-width="1"/>
+      <rect x="42" y="20" width="14" height="9" fill="#d92b2b"/>
+      <rect x="42" y="38" width="14" height="9" fill="#d92b2b"/>
+      <circle cx="49" cy="6" r="8" fill="#fff" opacity=".55"/>
+      <!-- دودکش ۲ -->
+      <rect x="66" y="18" width="13" height="45" fill="#f0f0f0" stroke="#222" stroke-width="1"/>
+      <rect x="66" y="27" width="13" height="8" fill="#d92b2b"/>
+      <rect x="66" y="43" width="13" height="8" fill="#d92b2b"/>
+      <!-- پنجره‌های صنعتی -->
+      <polygon points="30,94 44,101 44,114 30,107" fill="#ffe680"/>
+      <polygon points="52,105 66,112 66,125 52,118" fill="#ffe680"/>
+      <polygon points="98,104 112,97 112,110 98,117" fill="#ffe680"/>
+      <polygon points="120,93 134,86 134,99 120,106" fill="#ffe680"/>
+    </g>
+
+    <!-- =====================================================
+         ساختمان ۶: قلعه بورس (برج شیشه‌ای آبی + گاو طلایی + فلش صعودی)
+         ===================================================== -->
+    <g transform="translate(215,235)">
+      <!-- سایه -->
+      <polygon points="10,110 85,142 165,105 85,75" fill="#000" opacity=".5"/>
+      <!-- برج شیشه‌ای آبی -->
+      <polygon points="32,38 85,64 85,125 32,99" fill="#2c7be8"/>
+      <polygon points="85,64 138,38 138,99 85,125" fill="#174c9c"/>
+      <!-- پنجره‌های شیشه‌ای -->
+      <g fill="#a8e0ff" opacity=".88">
+        <polygon points="40,52 52,58 52,70 40,64"/>
+        <polygon points="58,61 70,67 70,79 58,73"/>
+        <polygon points="40,72 52,78 52,90 40,84"/>
+        <polygon points="58,81 70,87 70,99 58,93"/>
+        <polygon points="98,60 110,54 110,66 98,72"/>
+        <polygon points="116,52 128,46 128,58 116,64"/>
+        <polygon points="98,80 110,74 110,86 98,92"/>
+        <polygon points="116,72 128,66 128,78 116,84"/>
+      </g>
+      <!-- سقف برج -->
+      <polygon points="32,38 85,14 138,38 85,64" fill="#529eff"/>
+      <!-- فلش رشد زرد روی سقف -->
+      <polyline points="62,44 78,28 92,36 112,18" stroke="#ffd75e" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="118,12 102,16 112,27" fill="#ffd75e"/>
+      <!-- گاو طلایی نماد بورس -->
+      <g transform="translate(98,74)">
+        <ellipse cx="18" cy="24" rx="18" ry="11" fill="#d49a14"/>
+        <ellipse cx="16" cy="16" rx="14" ry="9" fill="#ffd75e"/>
+        <circle cx="5" cy="12" r="6" fill="#ffe680"/>
+        <path d="M0,8 Q-6,2 2,4" stroke="#fff" stroke-width="2.5" fill="none"/>
+        <path d="M8,6 Q12,0 14,7" stroke="#fff" stroke-width="2.5" fill="none"/>
+        <rect x="6" y="30" width="4" height="10" fill="#b87e08"/>
+        <rect x="14" y="31" width="4" height="10" fill="#b87e08"/>
+        <rect x="24" y="30" width="4" height="10" fill="#b87e08"/>
+        <rect x="30" y="28" width="4" height="10" fill="#b87e08"/>
+      </g>
+    </g>
+  </svg>
+
+  <!-- نقاط کلیک‌پذیر روی ساختمان‌ها -->
+  <div id="hotspots"></div>
+</div>
+
+<!-- منوی پایین -->
+<nav id="bottom-nav">
+  <button class="nav-btn" onclick="openPanel('missions')">📋<span>ماموریت‌ها</span><div class="nav-badge">!</div></button>
+  <button class="nav-btn" onclick="openPanel('upgrades')">⬆️<span>ارتقاها</span></button>
+  <button class="nav-btn active" onclick="openPanel('castles')">🏰<span>قلعه‌ها</span></button>
+  <button class="nav-btn" onclick="openPanel('friends')">👥<span>دوستان</span></button>
+  <button class="nav-btn" onclick="openPanel('shop')">🎁<span>فروشگاه</span></button>
+</nav>
+
+<!-- پنل مودال -->
+<div id="main-panel" class="panel hidden">
+  <div class="panel-backdrop" onclick="closePanel()"></div>
+  <div class="panel-box" id="panel-content"></div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+'use strict';
+const TICK_MS = 3000;
+const SAVE_KEY = 'crypto_empire_3d_v1';
+
+/* ===== آیکون‌های رسمی و واقعی ارزهای دیجیتال (وکتور شارپ) ===== */
+function cryptoLogoSVG(id){
+  const logos = {
+    btc: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#f7931a" stroke="#fff" stroke-width="1.5"/><path d="M25.5 17.2c.4-2.4-1.5-3.7-4-4.5l.8-3.2-2-.5-.8 3.1c-.5-.1-1.1-.2-1.6-.4l.8-3.1-2-.5-.8 3.2-3.2-.8-.5 2.1s1.5.3 1.4.4c.8.2.9.7.9 1.1l-2.4 9.6c-.2.4-.6.9-1.4.7 0 .1-1.4-.4-1.4-.4l-1 2.3 3 .7.8-3.2c.5.1 1.1.3 1.6.4l-.8 3.2 2 .5.8-3.2c3.3.6 5.8.4 6.8-2.6.8-2.4-.1-3.8-1.8-4.7 1.3-.3 2.2-1.1 2.5-2.7zm-4.4 6.2c-.6 2.4-4.6 1.1-5.9.8l1.1-4.2c1.3.3 5.4 1 4.8 3.4zm.6-6.3c-.5 2.2-3.9 1.1-5 .8l1-3.8c1.1.3 4.5.9 4 3z" fill="#fff"/></svg>`,
+    usdt: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#26a17b" stroke="#fff" stroke-width="1.5"/><path d="M22.2 17.4v-3h6.2V10H11.6v4.4h6.2v3c-5.1.2-8.9 1.2-8.9 2.5 0 1.3 3.8 2.3 8.9 2.5v8.6h4.4v-8.6c5.1-.2 8.9-1.2 8.9-2.5 0-1.3-3.8-2.3-8.9-2.5zm0 4.2c-.1 0-.7.1-2.2.1-1.2 0-2-.1-2.2-.1-4.4-.2-7.6-.9-7.6-1.8s3.2-1.6 7.6-1.8v2.7c.2 0 1 .1 2.2.1 1.4 0 2.1-.1 2.2-.1v-2.7c4.4.2 7.6.9 7.6 1.8s-3.2 1.6-7.6 1.8z" fill="#fff"/></svg>`,
+    eth: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#273dc9" stroke="#fff" stroke-width="1.5"/><polygon points="20,7 20,18.5 29,20" fill="#fff" opacity=".92"/><polygon points="20,7 11,20 20,18.5" fill="#c8d4ff"/><polygon points="20,33 20,23 29,21" fill="#fff" opacity=".85"/><polygon points="20,33 11,21 20,23" fill="#a8b8ff"/></svg>`,
+    doge: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#c2a633" stroke="#fff" stroke-width="1.5"/><text x="20" y="27" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="Arial">Ð</text></svg>`,
+    sol: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#111" stroke="#9945ff" stroke-width="1.8"/><polygon points="12,13 28,13 25,16 9,16" fill="#14f195"/><polygon points="12,18.5 28,18.5 25,21.5 9,21.5" fill="#9945ff"/><polygon points="12,24 28,24 25,27 9,27" fill="#14f195"/></svg>`,
+    bnb: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#f3ba2f" stroke="#fff" stroke-width="1.5"/><g fill="#fff"><rect x="17" y="17" width="6" height="6" transform="rotate(45 20 20)"/><rect x="17" y="9" width="5" height="5" transform="rotate(45 20 11.5)"/><rect x="17" y="26" width="5" height="5" transform="rotate(45 20 28.5)"/><rect x="9" y="17" width="5" height="5" transform="rotate(45 11.5 20)"/><rect x="26" y="17" width="5" height="5" transform="rotate(45 28.5 20)"/></g></svg>`,
+    xrp: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#23292f" stroke="#fff" stroke-width="1.5"/><path d="M12 12c3 3 5 5 8 5s5-2 8-5M12 28c3-3 5-5 8-5s5 2 8 5" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg>`,
+    ada: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#0033ad" stroke="#fff" stroke-width="1.5"/><circle cx="20" cy="20" r="3.2" fill="#fff"/><circle cx="20" cy="11" r="2" fill="#fff"/><circle cx="20" cy="29" r="2" fill="#fff"/><circle cx="12" cy="15.5" r="2" fill="#fff"/><circle cx="28" cy="15.5" r="2" fill="#fff"/><circle cx="12" cy="24.5" r="2" fill="#fff"/><circle cx="28" cy="24.5" r="2" fill="#fff"/></svg>`
+  };
+  return logos[id] || logos.btc;
+}
+
+/* ===== دارایی‌های ارز دیجیتال ===== */
+const CRYPTOS = [
+  { id:'btc',  symbol:'BTC',  name:'بیت‌کوین',    price:2450000, vol:0.045, hist:[] },
+  { id:'usdt', symbol:'USDT', name:'تتر',         price:91500,   vol:0.01,  hist:[] },
+  { id:'eth',  symbol:'ETH',  name:'اتریوم',      price:153000,  vol:0.055, hist:[] },
+  { id:'doge', symbol:'DOGE', name:'دوج‌کوین',    price:25500,   vol:0.075, hist:[] },
+  { id:'sol',  symbol:'SOL',  name:'سولانا',      price:185000,  vol:0.065, hist:[] },
+  { id:'bnb',  symbol:'BNB',  name:'بایننس‌کوین', price:580000,  vol:0.04,  hist:[] },
+  { id:'xrp',  symbol:'XRP',  name:'ریپل',        price:48000,   vol:0.05,  hist:[] },
+  { id:'ada',  symbol:'ADA',  name:'کاردانو',     price:42000,   vol:0.05,  hist:[] },
+];
+
+/* نقاط کلیک‌پذیر روی نقشه (درصدی از صفحه) */
+const HOTSPOTS = [
+  { id:'invest',    name:'سرمایه‌گذاری', cls:'invest',    left:'50%', top:'40%', panel:'invest' },
+  { id:'buy',       name:'خرید',         cls:'buy',       left:'25%', top:'38%', panel:'buy' },
+  { id:'sell',      name:'فروش',         cls:'sell',      left:'74%', top:'36%', panel:'sell' },
+  { id:'realestate',name:'املاک',        cls:'realestate',left:'24%', top:'64%', panel:'realestate' },
+  { id:'factory',   name:'کارخانه',      cls:'factory',   left:'72%', top:'66%', panel:'factory' },
+  { id:'exchange',  name:'بورس',         cls:'exchange',  left:'50%', top:'26%', panel:'exchange' },
+];
+
+/* ===== وضعیت بازی ===== */
+let state = {
+  coins: 12850750,
+  gems: 8420,
+  energy: 150,
+  maxEnergy: 150,
+  level: 30,
+  xp: 40,
+  holdings: { btc: 0.05, usdt: 120, eth: 0.01, doge: 500 },
+  properties: 3,
+  propertyIncome: 85000,
+  propertyLevel: 1,
+  factoryStock: 5000,
+  factoryIncome: 110000,
+  factoryLevel: 1,
+  exchangeInvestment: 5250000,
+  exchangeProfit: 0,
+  missionsDone: [],
+  lastIncomeTime: Date.now(),
+  contestEnd: Date.now() + (1*3600 + 12*60 + 45) * 1000,
+};
+
+let currentPanel = null;
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('fa-IR');
+const fmtDec = (n, d=4) => Number(n).toLocaleString('fa-IR', { maximumFractionDigits: d });
+
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.add('hidden'), 2200);
+}
+
+/* ذخیره و بازیابی */
+function save(){
+  try {
+    const data = {
+      ...state,
+      prices: CRYPTOS.reduce((o,c)=>(o[c.id]=c.price,o),{}),
+      hists: CRYPTOS.reduce((o,c)=>(o[c.id]=c.hist.slice(-30),o),{})
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  } catch(e){}
+}
+function load(){
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    Object.assign(state, d);
+    CRYPTOS.forEach(c => {
+      if(d.prices && d.prices[c.id]) c.price = d.prices[c.id];
+      if(d.hists && d.hists[c.id]) c.hist = d.hists[c.id];
+    });
+  } catch(e){}
+}
+
+/* بررسی آنلاین بودن */
+function checkOnline(){
+  const off = !navigator.onLine;
+  $('offline-screen').classList.toggle('hidden', !off);
+  return !off;
+}
+window.addEventListener('online', ()=>{ checkOnline(); toast('اتصال اینترنت برقرار شد ✅'); });
+window.addEventListener('offline', ()=>{ checkOnline(); });
+
+/* درآمد غیرفعال */
+function applyPassiveIncome(){
+  const now = Date.now();
+  const hours = (now - state.lastIncomeTime) / 3600000;
+  if(hours > 0.0005){
+    const prop = state.properties * state.propertyIncome * hours;
+    const fact = state.factoryIncome * hours * (state.factoryStock > 0 ? 1 : 0);
+    const total = prop + fact;
+    if(total > 10){
+      state.coins += Math.round(total);
+      toast(`💰 درآمد غیرفعال: ${fmt(total)} تومان`);
+    }
+    state.lastIncomeTime = now;
+  } else {
+    state.lastIncomeTime = now;
+  }
+}
+
+/* آپدیت قیمت‌ها */
+function updatePrices(){
+  CRYPTOS.forEach(c => {
+    const noise = c.price * c.vol * (Math.random() - 0.5) * 2;
+    let next = c.price + noise;
+    next = Math.max(c.price * 0.6, Math.min(c.price * 1.6, next));
+    c.price = Math.round(next);
+    c.hist.push(c.price);
+    if(c.hist.length > 30) c.hist.shift();
+  });
+  save();
+  if(currentPanel && ['buy','sell','exchange'].includes(currentPanel)){
+    renderPanel(currentPanel);
+  }
+}
+
+/* ساخت نقاط کلیک‌پذیر روی نقشه */
+function buildHotspots(){
+  const layer = $('hotspots');
+  layer.innerHTML = '';
+  HOTSPOTS.forEach(h => {
+    const el = document.createElement('div');
+    el.className = `hotspot ${h.cls}`;
+    el.style.left = h.left;
+    el.style.top = h.top;
+    el.innerHTML = `<div class="b-sign">${h.name}</div>`;
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      openPanel(h.panel);
+    });
+    layer.appendChild(el);
+  });
+}
+
+/* HUD */
+function updateHUD(){
+  $('hud-coins').textContent = fmt(state.coins);
+  $('hud-gems').textContent = fmt(state.gems);
+  $('hud-energy').textContent = `${fmt(state.energy)}/${fmt(state.maxEnergy)}`;
+  $('hud-level').textContent = `Lv.${state.level}`;
+  updateContestTimer();
+}
+function updateContestTimer(){
+  const rem = Math.max(0, state.contestEnd - Date.now());
+  const h = Math.floor(rem / 3600000);
+  const m = Math.floor((rem % 3600000) / 60000);
+  const s = Math.floor((rem % 60000) / 1000);
+  const pad = n => String(n).padStart(2,'0');
+  $('contest-timer').textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+
+function addCoins(){
+  if(state.energy < 10){ toast('انرژی کافی نیست'); return; }
+  state.energy -= 10;
+  state.coins += 250000;
+  toast('+۲۵۰,۰۰۰ تومان');
+  updateHUD(); save();
+}
+function addGems(){
+  if(state.energy < 10){ toast('انرژی کافی نیست'); return; }
+  state.energy -= 10;
+  state.gems += 100;
+  toast('+۱۰۰ الماس');
+  updateHUD(); save();
+}
+function addEnergy(){
+  if(state.gems < 20){ toast('الماس کافی نیست'); return; }
+  state.gems -= 20;
+  state.energy = Math.min(state.maxEnergy, state.energy + 30);
+  toast('+۳۰ انرژی');
+  updateHUD(); save();
+}
+
+/* ===== باز و بسته کردن پنل‌ها ===== */
+function openPanel(name){
+  currentPanel = name;
+  $('main-panel').classList.remove('hidden');
+  renderPanel(name);
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const mapNav = { missions:'ماموریت‌ها', upgrades:'ارتقاها', castles:'قلعه‌ها', friends:'دوستان', shop:'فروشگاه' };
+  if(mapNav[name]){
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      if(b.textContent.includes(mapNav[name])) b.classList.add('active');
+    });
+  }
+}
+function closePanel(){
+  $('main-panel').classList.add('hidden');
+  currentPanel = null;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn')[2].classList.add('active');
+}
+
+function renderPanel(name){
+  const c = $('panel-content');
+  switch(name){
+    case 'buy': c.innerHTML = renderBuyPanel(); break;
+    case 'sell': c.innerHTML = renderSellPanel(); break;
+    case 'invest': c.innerHTML = renderInvestPanel(); break;
+    case 'realestate': c.innerHTML = renderRealEstatePanel(); break;
+    case 'factory': c.innerHTML = renderFactoryPanel(); break;
+    case 'exchange': c.innerHTML = renderExchangePanel(); drawExchangeChart(); break;
+    case 'missions': c.innerHTML = renderMissionsPanel(); break;
+    case 'upgrades': c.innerHTML = renderUpgradesPanel(); break;
+    case 'castles': c.innerHTML = renderCastlesPanel(); break;
+    case 'friends': c.innerHTML = renderFriendsPanel(); break;
+    case 'shop': c.innerHTML = renderShopPanel(); break;
+    case 'settings': c.innerHTML = renderSettingsPanel(); break;
+  }
+}
+
+/* ===== ۱. قلعه خرید ===== */
+function renderBuyPanel(){
+  let html = `
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-top-banner buy">
+      <div class="panel-badge-circle">₿</div>
+      <div>
+        <div class="panel-title">قلعه خرید</div>
+        <div class="panel-sub">خرید ارز دیجیتال و ارزهای معتبر</div>
+      </div>
+    </div>
+    <div class="panel-hero-art">
+      <svg viewBox="0 0 200 120">
+        <polygon points="20,112 100,120 180,112 100,94" fill="#000" opacity=".45"/>
+        <polygon points="40,52 95,78 95,112 40,86" fill="#2c7be8"/>
+        <polygon points="95,78 150,52 150,86 95,112" fill="#174c9c"/>
+        <polygon points="40,52 95,26 150,52 95,78" fill="#5ca4ff"/>
+        <g fill="#b8e6ff"><rect x="52" y="62" width="12" height="14"/><rect x="72" y="72" width="12" height="14"/><rect x="108" y="70" width="12" height="14"/><rect x="128" y="60" width="12" height="14"/></g>
+        <circle cx="95" cy="48" r="24" fill="#f7931a" stroke="#fff" stroke-width="3"/>
+        <text x="95" y="57" text-anchor="middle" font-size="28" font-weight="900" fill="#fff" font-family="Arial">₿</text>
+      </svg>
+    </div>
+    <div class="balance-box">
+      <span class="lbl">💰 موجودی شما:</span>
+      <span class="val">${fmt(state.coins)} تومان</span>
+    </div>
+    <div class="panel-inner">
+  `;
+  CRYPTOS.forEach(c => {
+    const prev = c.hist.length > 1 ? c.hist[c.hist.length-2] : c.price;
+    const pct = (((c.price - prev) / prev) * 100).toFixed(1);
+    const up = c.price >= prev;
+    const canBuy = state.coins >= c.price;
+    html += `
+      <div class="asset-row">
+        <div class="asset-icon">${cryptoLogoSVG(c.id)}</div>
+        <div class="asset-info">
+          <div class="asset-name">${c.name} (${c.symbol})</div>
+          <div class="asset-price">${fmt(c.price)} تومان <span class="asset-change ${up?'chg-up':'chg-down'}">${up?'▲ +':'▼ '}${pct}٪</span></div>
+        </div>
+        <button class="btn-buy" ${canBuy?'':'disabled'} onclick="buyCrypto('${c.id}')">خرید</button>
+      </div>
+    `;
+  });
+  html += `
+      <div class="balance-box" style="background:linear-gradient(90deg,#0d2c1a,#071c10);border-color:#4ef07a">
+        <span class="lbl" style="color:#8cfaa8">📈 رشد بازار:</span>
+        <span class="val" style="color:#5ef07a">+3.5%</span>
+      </div>
+    </div>
+  `;
+  return html;
+}
+
+/* ===== ۲. قلعه فروش ===== */
+function renderSellPanel(){
+  let html = `
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-top-banner sell">
+      <div class="panel-badge-circle">$</div>
+      <div>
+        <div class="panel-title">قلعه فروش</div>
+        <div class="panel-sub">فروش ارز دیجیتال و کسب سود</div>
+      </div>
+    </div>
+    <div class="panel-hero-art">
+      <svg viewBox="0 0 200 120">
+        <polygon points="20,112 100,120 180,112 100,94" fill="#000" opacity=".45"/>
+        <polygon points="40,52 95,78 95,112 40,86" fill="#9c28c8"/>
+        <polygon points="95,78 150,52 150,86 95,112" fill="#68148c"/>
+        <polygon points="40,52 95,26 150,52 95,78" fill="#d47aff"/>
+        <g fill="#ffe680"><rect x="52" y="62" width="12" height="14"/><rect x="72" y="72" width="12" height="14"/><rect x="108" y="70" width="12" height="14"/><rect x="128" y="60" width="12" height="14"/></g>
+        <circle cx="95" cy="48" r="24" fill="#e6399b" stroke="#fff" stroke-width="3"/>
+        <text x="95" y="58" text-anchor="middle" font-size="28" font-weight="900" fill="#fff" font-family="Arial">$</text>
+      </svg>
+    </div>
+    <div class="panel-inner">
+      <div class="holdings-box">
+        <h4>دارایی‌های شما:</h4>
+  `;
+  const keys = Object.keys(state.holdings).filter(k => state.holdings[k] > 0);
+  if(keys.length === 0){
+    html += `<div style="text-align:center;color:#b8c4e0;font-size:12px;padding:6px">هنوز دارایی‌ای ندارید</div>`;
+  } else {
+    keys.forEach(id => {
+      const c = CRYPTOS.find(x => x.id === id);
+      if(c) html += `<div class="holding-line"><span>${c.name}:</span><b>${fmtDec(state.holdings[id])} ${c.symbol}</b></div>`;
+    });
+  }
+  html += `</div><div style="text-align:center;font-size:13px;font-weight:900;color:#ffe282;margin:6px 0">قیمت فروش</div>`;
+
+  CRYPTOS.forEach(c => {
+    const amt = state.holdings[c.id] || 0;
+    const canSell = amt > 0;
+    html += `
+      <div class="asset-row">
+        <div class="asset-icon">${cryptoLogoSVG(c.id)}</div>
+        <div class="asset-info">
+          <div class="asset-name">${c.name} (${c.symbol})</div>
+          <div class="asset-price">${fmt(c.price)} تومان</div>
+        </div>
+        <button class="btn-sell" ${canSell?'':'disabled'} onclick="sellCrypto('${c.id}')">فروش</button>
+      </div>
+    `;
+  });
+  html += `<button class="big-btn purple" onclick="sellAllCrypto()">💰 فروش همه دارایی‌ها</button></div>`;
+  return html;
+}
+
+/* ===== ۳. قلعه سرمایه‌گذاری ===== */
+function renderInvestPanel(){
+  return `
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-top-banner buy">
+      <div class="panel-badge-circle">👑</div>
+      <div>
+        <div class="panel-title">قلعه سرمایه‌گذاری</div>
+        <div class="panel-sub">سرمایه‌گذاری هوشمند و سود پایدار</div>
+      </div>
+    </div>
+    <div class="panel-hero-art">
+      <svg viewBox="0 0 200 120">
+        <polygon points="15,112 100,120 185,112 100,92" fill="#000" opacity=".45"/>
+        <polygon points="45,52 100,78 100,112 45,86" fill="#e6a822"/>
+        <polygon points="100,78 155,52 155,86 100,112" fill="#ad7608"/>
+        <path d="M65,52 Q100,10 135,52 Z" fill="#ffe478" stroke="#fff" stroke-width="2"/>
+        <circle cx="100" cy="16" r="6" fill="#fff4a6"/>
+        <polygon points="85,92 100,100 100,112 85,104" fill="#4a2800"/>
+        <polygon points="100,100 115,92 115,104 100,112" fill="#2e1800"/>
+      </svg>
+    </div>
+    <div class="panel-inner">
+      <div class="stat-cards">
+        <div class="stat-card"><div class="num">${fmt(state.exchangeInvestment)}</div><div class="lbl">سرمایه فعلی (تومان)</div></div>
+        <div class="stat-card"><div class="num">${fmt(state.exchangeProfit)}</div><div class="lbl">سود کل (تومان)</div></div>
+      </div>
+      <div class="balance-box"><span class="lbl">💰 موجودی شما:</span><span class="val">${fmt(state.coins)} تومان</span></div>
+      <button class="big-btn green" onclick="investAmount(500000)">📈 سرمایه‌گذاری ۵۰۰,۰۰۰ تومان</button>
+      <button class="big-btn green" onclick="investAmount(2000000)">📈 سرمایه‌گذاری ۲,۰۰۰,۰۰۰ تومان</button>
+      <button class="big-btn purple" onclick="withdrawInvestment()">💰 برداشت سود (۵٪)</button>
+    </div>
+  `;
+}
+
+/* ===== ۴. قلعه املاک (دقیقاً طبق عکس) ===== */
+function renderRealEstatePanel(){
+  return `
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-top-banner realestate">
+      <div class="panel-badge-circle" style="background:linear-gradient(135deg,#ff9a7a,#d93829);color:#fff">🏠</div>
+      <div>
+        <div class="panel-title">قلعه املاک</div>
+        <div class="panel-sub">خرید و فروش خانه و زمین</div>
+      </div>
+    </div>
+    <div class="panel-hero-art">
+      <svg viewBox="0 0 200 120">
+        <polygon points="15,112 100,120 185,112 100,94" fill="#000" opacity=".45"/>
+        <polygon points="40,64 100,92 100,116 40,88" fill="#f5e6cc"/>
+        <polygon points="100,92 160,64 160,88 100,116" fill="#cbb696"/>
+        <polygon points="30,64 100,24 170,64 100,98" fill="#d93829"/>
+        <polygon points="30,64 100,24 100,98" fill="#f04e3e"/>
+        <rect x="52" y="72" width="14" height="16" fill="#ffd75e"/>
+        <rect x="78" y="84" width="14" height="16" fill="#ffd75e"/>
+        <rect x="112" y="82" width="14" height="16" fill="#ffd75e"/>
+        <rect x="134" y="70" width="14" height="16" fill="#ffd75e"/>
+        <polygon points="88,104 104,112 104,120 88,112" fill="#6b3e16"/>
+      </svg>
+    </div>
+    <div class="panel-inner">
+      <div class="stat-cards">
+        <div class="stat-card"><div class="num">${fmt(state.properties)} عدد</div><div class="lbl">خانه‌های شما</div></div>
+        <div class="stat-card"><div class="num">${fmt(state.properties * state.propertyIncome)}</div><div class="lbl">درآمد فعلی / ساعت (تومان)</div></div>
+      </div>
+      <div class="trade-cards">
+        <div class="trade-card buy-card">
+          <div class="t-lbl">🏡 خرید ملک جدید</div>
+          <div class="t-price">قیمت: ${fmt(1500000)}</div>
+          <button class="btn-buy" onclick="buyProperty()">خرید</button>
+        </div>
+        <div class="trade-card sell-card">
+          <div class="t-lbl">🏠 فروش ملک</div>
+          <div class="t-price">قیمت: ${fmt(1800000)}</div>
+          <button class="btn-sell" onclick="sellProperty()">فروش</button>
+        </div>
+      </div>
+      <button class="big-btn" onclick="upgradeProperty()">🏠 ارتقا قلعه املاک (+${fmt(state.propertyIncome)})</button>
+    </div>
+  `;
+}
+
+/* ===== ۵. قلعه کارخانه (دقیقاً طبق عکس) ===== */
+function renderFactoryPanel(){
+  return `
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-top-banner factory">
+      <div class="panel-badge-circle" style="background:linear-gradient(135deg,#c8a8ff,#5c2cb8);color:#fff">⚙️</div>
+      <div>
+        <div class="panel-title">قلعه کارخانه</div>
+        <div class="panel-sub">تولید کالا و فروش در بازار</div>
+      </div>
+    </div>
+    <div class="panel-hero-art">
+      <svg viewBox="0 0 200 120">
+        <polygon points="15,112 100,120 185,112 100,94" fill="#000" opacity=".45"/>
+        <polygon points="35,58 100,90 100,116 35,84" fill="#6882a8"/>
+        <polygon points="100,90 165,58 165,84 100,116" fill="#415678"/>
+        <rect x="55" y="12" width="14" height="48" fill="#f0f0f0"/>
+        <rect x="55" y="22" width="14" height="8" fill="#d92b2b"/><rect x="55" y="38" width="14" height="8" fill="#d92b2b"/>
+        <rect x="78" y="18" width="14" height="42" fill="#f0f0f0"/>
+        <rect x="78" y="27" width="14" height="8" fill="#d92b2b"/><rect x="78" y="42" width="14" height="8" fill="#d92b2b"/>
+        <rect x="46" y="74" width="14" height="14" fill="#ffe680"/>
+        <rect x="72" y="86" width="14" height="14" fill="#ffe680"/>
+        <rect x="114" y="84" width="14" height="14" fill="#ffe680"/>
+        <rect x="138" y="72" width="14" height="14" fill="#ffe680"/>
+      </svg>
+    </div>
+    <div class="panel-inner">
+      <div class="stat-cards">
+        <div class="stat-card"><div class="num">${fmt(state.factoryStock)} عدد</div><div class="lbl">تولیدات شما</div></div>
+        <div class="stat-card"><div class="num">${fmt(state.factoryIncome)}</div><div class="lbl">درآمد فعلی / ساعت (تومان)</div></div>
+      </div>
+      <div class="factory-items">
+        <div class="factory-item">
+          <svg viewBox="0 0 36 36"><path d="M4 24l4-10h12l5 6h6v8H4z" fill="#8ec8ff" stroke="#fff" stroke-width="1.5"/><circle cx="11" cy="28" r="4" fill="#222" stroke="#ccc" stroke-width="1.5"/><circle cx="26" cy="28" r="4" fill="#222" stroke="#ccc" stroke-width="1.5"/></svg>
+          <small>ماشین</small>
+        </div>
+        <div class="factory-item">
+          <svg viewBox="0 0 36 36"><rect x="9" y="5" width="18" height="26" rx="3" fill="#5ab8ff" stroke="#fff" stroke-width="1.5"/><rect x="12" y="9" width="12" height="14" fill="#1a2850"/></svg>
+          <small>موبایل</small>
+        </div>
+        <div class="factory-item">
+          <svg viewBox="0 0 36 36"><rect x="9" y="9" width="18" height="18" rx="2" fill="#445688" stroke="#fff" stroke-width="1.5"/><rect x="13" y="13" width="10" height="10" fill="#a8e0ff"/><path d="M12 9V5M18 9V5M24 9V5M12 31v-4M18 31v-4M24 31v-4M9 12H5M9 18H5M9 24H5M31 12h-4M31 18h-4M31 24h-4" stroke="#ffd75e" stroke-width="2"/></svg>
+          <small>تراشه</small>
+        </div>
+        <div class="factory-item">
+          <svg viewBox="0 0 36 36"><path d="M6 14c0-3 4-4 6-1 2-3 8-2 8 2 3 0 5 2 5 5 0 4-4 6-9 6H10c-4 0-6-3-6-6s1-6 2-6z" fill="#b878ff" stroke="#fff" stroke-width="1.5"/><circle cx="15" cy="19" r="2" fill="#fff"/><circle cx="23" cy="19" r="2" fill="#fff"/></svg>
+          <small>اسباب‌بازی</small>
+        </div>
+      </div>
+      <button class="big-btn green" onclick="increaseProduction()">⚡ افزایش تولید (+۱۰۰۰)</button>
+      <button class="big-btn purple" onclick="upgradeFactory()">⚙️ ارتقا کارخانه (+${fmt(state.factoryIncome)})</button>
+    </div>
+  `;
+}
+
+/* ===== ۶. قلعه بورس (دقیقاً طبق عکس با نمودار و گاو طلایی) ===== */
+function renderExchangePanel(){
+  return `
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-top-banner exchange">
+      <div class="panel-badge-circle" style="background:linear-gradient(135deg,#7ce0ff,#1565c0);color:#fff">📈</div>
+      <div>
+        <div class="panel-title">قلعه بورس</div>
+        <div class="panel-sub">سرمایه‌گذاری در بازار سهام</div>
+      </div>
+    </div>
+    <div class="panel-hero-art">
+      <svg viewBox="0 0 200 120">
+        <polygon points="15,112 90,120 175,112 95,94" fill="#000" opacity=".45"/>
+        <polygon points="35,40 90,66 90,112 35,86" fill="#2c7be8"/>
+        <polygon points="90,66 145,40 145,86 90,112" fill="#174c9c"/>
+        <polygon points="35,40 90,16 145,40 90,66" fill="#5ca4ff"/>
+        <g fill="#b8e6ff"><rect x="45" y="54" width="12" height="14"/><rect x="65" y="64" width="12" height="14"/><rect x="102" y="62" width="12" height="14"/><rect x="122" y="52" width="12" height="14"/></g>
+        <polyline points="52,48 75,30 92,38 118,20" stroke="#ffd75e" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <polygon points="124,14 106,18 116,30" fill="#ffd75e"/>
+        <ellipse cx="132" cy="92" rx="18" ry="11" fill="#d49a14"/>
+        <ellipse cx="128" cy="84" rx="14" ry="9" fill="#ffd75e"/>
+        <circle cx="116" cy="80" r="6" fill="#ffe680"/>
+      </svg>
+    </div>
+    <div class="panel-inner">
+      <div class="balance-box"><span class="lbl">📊 سرمایه شما در بورس:</span><span class="val">${fmt(state.exchangeInvestment)} تومان</span></div>
+      <div class="chart-box">
+        <div style="font-size:11px;color:#8ce0ff;text-align:center;margin-bottom:4px">نمودار بازار</div>
+        <canvas id="exchange-chart" width="400" height="105"></canvas>
+      </div>
+      <div class="trade-cards">
+        <div class="trade-card buy-card" style="padding:8px">
+          <button class="btn-buy" style="width:100%" onclick="investAmount(500000)">⬆️ سرمایه‌گذاری</button>
+        </div>
+        <div class="trade-card sell-card" style="padding:8px">
+          <button class="btn-sell" style="width:100%" onclick="withdrawInvestment()">💰 برداشت سود</button>
+        </div>
+      </div>
+      <button class="big-btn purple" onclick="upgradeExchange()">📈 ارتقا قلعه بورس (+۵۰۰,۰۰۰)</button>
+    </div>
+  `;
+}
+
+/* نمودار کندل استیک بازار بورس */
+function drawExchangeChart(){
+  const canvas = $('exchange-chart');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  // خطوط شبکه
+  ctx.strokeStyle = 'rgba(80,120,200,0.25)';
+  ctx.lineWidth = 1;
+  for(let i=1;i<4;i++){
+    ctx.beginPath(); ctx.moveTo(0, H*i/4); ctx.lineTo(W, H*i/4); ctx.stroke();
+  }
+
+  // تولید کندل‌های صعودی
+  const count = 18;
+  const step = W / count;
+  let y = H * 0.75;
+  for(let i=0;i<count;i++){
+    const x = i * step + step/2;
+    const up = Math.random() > 0.28;
+    const bodyH = 8 + Math.random() * 16;
+    const openY = y;
+    const closeY = up ? Math.max(14, y - bodyH) : Math.min(H-10, y + bodyH);
+    const color = up ? '#2ee66b' : '#ff4d4d';
+    const wickTop = Math.min(openY, closeY) - 4 - Math.random()*4;
+    const wickBot = Math.max(openY, closeY) + 4 + Math.random()*4;
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x, wickTop); ctx.lineTo(x, wickBot); ctx.stroke();
+
+    ctx.fillStyle = color;
+    const bh = Math.max(4, Math.abs(closeY - openY));
+    ctx.fillRect(x - step*0.28, Math.min(openY, closeY), step*0.56, bh);
+
+    y = closeY;
+  }
+}
+
+/* ===== پنل‌های دیگر ===== */
+function renderCastlesPanel(){
+  const list = [
+    { icon:'₿', name:'قلعه خرید (بیت‌کوین و ارزها)', panel:'buy', color:'#f7931a' },
+    { icon:'$', name:'قلعه فروش', panel:'sell', color:'#c44ef0' },
+    { icon:'👑', name:'قلعه سرمایه‌گذاری', panel:'invest', color:'#ffd75e' },
+    { icon:'🏠', name:'قلعه املاک', panel:'realestate', color:'#f04e3e' },
+    { icon:'⚙️', name:'قلعه کارخانه', panel:'factory', color:'#7abaf8' },
+    { icon:'📈', name:'قلعه بورس', panel:'exchange', color:'#2ee66b' }
+  ];
+  let html = `
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-top-banner exchange">
+      <div class="panel-badge-circle">🏰</div>
+      <div><div class="panel-title">همه قلعه‌های امپراتوری</div><div class="panel-sub">برای ورود روی هر قلعه کلیک کن</div></div>
+    </div>
+    <div class="panel-inner" style="padding-top:10px">
+  `;
+  list.forEach(c => {
+    html += `
+      <div class="asset-row" style="cursor:pointer" onclick="openPanel('${c.panel}')">
+        <div class="asset-icon" style="background:${c.color};color:#111;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center">${c.icon}</div>
+        <div class="asset-info"><div class="asset-name">${c.name}</div></div>
+        <span style="color:#ffd75e;font-size:20px;font-weight:bold">‹</span>
+      </div>
+    `;
+  });
+  html += `</div>`;
+  return html;
+}
+
+function renderMissionsPanel(){
+  const missions = [
+    { id:'m1', title:'اولین خرید بیت‌کوین', desc:'۱ بیت‌کوین بخر', reward:100000 },
+    { id:'m2', title:'معامله‌گر حرفه‌ای', desc:'دارایی خود را بفروش', reward:80000 },
+    { id:'m3', title:'سرمایه‌گذار بزرگ', desc:'۵۰۰,۰۰۰ تومان در بورس سرمایه‌گذاری کن', reward:150000 },
+    { id:'m4', title:'مالک قلعه املاک', desc:'یک ملک جدید بخر', reward:120000 },
+    { id:'m5', title:'کارآفرین', desc:'تولید کارخانه را افزایش بده', reward:120000 }
+  ];
+  let html = `
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-top-banner buy">
+      <div class="panel-badge-circle">📋</div>
+      <div><div class="panel-title">ماموریت‌ها</div><div class="panel-sub">جایزه‌های ویژه بگیر</div></div>
+    </div>
+    <div class="panel-inner" style="padding-top:10px">
+  `;
+  missions.forEach(m => {
+    const done = state.missionsDone.includes(m.id);
+    html += `
+      <div class="asset-row">
+        <div class="asset-icon" style="background:${done?'#15993b':'#1b2f68'};font-size:18px">${done?'✅':'🎯'}</div>
+        <div class="asset-info">
+          <div class="asset-name">${m.title}</div>
+          <div class="asset-price">${m.desc} • جایزه: <b style="color:#5ef07a">${fmt(m.reward)} تومان</b></div>
+        </div>
+        <button class="btn-buy" ${done?'disabled':''} onclick="claimMission('${m.id}',${m.reward})">${done?'گرفتی':'دریافت'}</button>
+      </div>
+    `;
+  });
+  html += `</div>`;
+  return html;
+}
+
+function renderUpgradesPanel(){
+  return `
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-top-banner factory">
+      <div class="panel-badge-circle">⬆️</div>
+      <div><div class="panel-title">ارتقاها</div><div class="panel-sub">درآمد و ظرفیت خود را بالا ببر</div></div>
+    </div>
+    <div class="panel-inner" style="padding-top:10px">
+      <div class="asset-row">
+        <div class="asset-icon" style="background:#d93829">🏠</div>
+        <div class="asset-info"><div class="asset-name">قلعه املاک — لول ${state.propertyLevel}</div><div class="asset-price">درآمد هر خانه: ${fmt(state.propertyIncome)} / ساعت</div></div>
+        <button class="btn-buy" onclick="upgradeProperty()">ارتقا</button>
+      </div>
+      <div class="asset-row">
+        <div class="asset-icon" style="background:#5c2cb8">⚙️</div>
+        <div class="asset-info"><div class="asset-name">قلعه کارخانه — لول ${state.factoryLevel}</div><div class="asset-price">درآمد کارخانه: ${fmt(state.factoryIncome)} / ساعت</div></div>
+        <button class="btn-buy" onclick="upgradeFactory()">ارتقا</button>
+      </div>
+      <div class="asset-row">
+        <div class="asset-icon" style="background:#1565c0">📈</div>
+        <div class="asset-info"><div class="asset-name">قلعه بورس</div><div class="asset-price">سرمایه فعال: ${fmt(state.exchangeInvestment)}</div></div>
+        <button class="btn-buy" onclick="upgradeExchange()">ارتقا</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderFriendsPanel(){
+  return `
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-top-banner exchange">
+      <div class="panel-badge-circle">👥</div>
+      <div><div class="panel-title">دوستان</div><div class="panel-sub">جدول ثروتمندان امپراتوری</div></div>
+    </div>
+    <div class="panel-inner" style="padding-top:10px">
+      <div class="asset-row">
+        <div class="asset-icon" style="background:#f5c542;color:#111;font-weight:900">۱</div>
+        <div class="asset-info"><div class="asset-name">شما</div><div class="asset-price">سرمایه: ${fmt(state.coins)} تومان</div></div>
+      </div>
+      <div class="asset-row">
+        <div class="asset-icon" style="background:#2c7be8;color:#fff;font-weight:900">۲</div>
+        <div class="asset-info"><div class="asset-name">سلطان کریپتو</div><div class="asset-price">سرمایه: ۹,۴۵۰,۰۰۰ تومان</div></div>
+      </div>
+      <div class="asset-row">
+        <div class="asset-icon" style="background:#6882a8;color:#fff;font-weight:900">۳</div>
+        <div class="asset-info"><div class="asset-name">بازیکن مهمان</div><div class="asset-price">سرمایه: ۳,۲۰۰,۰۰۰ تومان</div></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderShopPanel(){
+  return `
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-top-banner sell">
+      <div class="panel-badge-circle">🎁</div>
+      <div><div class="panel-title">فروشگاه</div><div class="panel-sub">بسته‌های ویژه الماس و انرژی</div></div>
+    </div>
+    <div class="panel-inner" style="padding-top:10px">
+      <div class="asset-row">
+        <div class="asset-icon" style="background:#15993b;font-size:18px">⚡</div>
+        <div class="asset-info"><div class="asset-name">بسته انرژی کامل</div><div class="asset-price">+۳۰ انرژی</div></div>
+        <button class="btn-buy" onclick="buyEnergyPack()">۱۰ 💎</button>
+      </div>
+      <div class="asset-row">
+        <div class="asset-icon" style="background:#d49a14;font-size:18px">👑</div>
+        <div class="asset-info"><div class="asset-name">نشان VIP</div><div class="asset-price">افزایش سطح VIP</div></div>
+        <button class="btn-buy" onclick="buyVIP()">۱۰۰ 💎</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderSettingsPanel(){
+  return `
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-top-banner exchange">
+      <div class="panel-badge-circle">⚙️</div>
+      <div><div class="panel-title">تنظیمات</div><div class="panel-sub">مدیریت بازی</div></div>
+    </div>
+    <div class="panel-inner" style="padding-top:12px">
+      <button class="big-btn purple" onclick="resetGame()">🔄 ریست کامل بازی</button>
+      <button class="big-btn" onclick="closePanel()">بازگشت به بازی</button>
+    </div>
+  `;
+}
+
+/* ===== عملیات‌های خرید و فروش و ارتقا ===== */
+function buyCrypto(id){
+  const c = CRYPTOS.find(x => x.id === id);
+  if(!c) return;
+  if(state.coins < c.price){ toast('موجودی کافی نیست'); return; }
+  state.coins -= c.price;
+  state.holdings[id] = (state.holdings[id] || 0) + 1;
+  toast(`✅ ۱ ${c.name} خریداری شد`);
+  updateHUD(); save();
+  if(currentPanel) renderPanel(currentPanel);
+}
+
+function sellCrypto(id){
+  const c = CRYPTOS.find(x => x.id === id);
+  if(!c) return;
+  const amt = state.holdings[id] || 0;
+  if(amt < 1){ toast('دارایی کافی ندارید'); return; }
+  state.coins += c.price;
+  state.holdings[id] = amt - 1;
+  if(state.holdings[id] <= 0.0001) delete state.holdings[id];
+  toast(`💰 ۱ ${c.name} فروخته شد (+${fmt(c.price)})`);
+  updateHUD(); save();
+  if(currentPanel) renderPanel(currentPanel);
+}
+
+function sellAllCrypto(){
+  let total = 0;
+  Object.entries(state.holdings).forEach(([id, amt]) => {
+    const c = CRYPTOS.find(x => x.id === id);
+    if(c && amt > 0) total += c.price * amt;
+  });
+  if(total <= 0){ toast('دارایی‌ای برای فروش ندارید'); return; }
+  state.coins += Math.round(total);
+  state.holdings = {};
+  toast(`💰 همه دارایی‌ها فروخته شد (+${fmt(total)} تومان)`);
+  updateHUD(); save();
+  if(currentPanel) renderPanel(currentPanel);
+}
+
+function investAmount(amount){
+  if(state.coins < amount){ toast('موجودی کافی نیست'); return; }
+  state.coins -= amount;
+  state.exchangeInvestment += amount;
+  toast(`📈 ${fmt(amount)} تومان سرمایه‌گذاری شد`);
+  updateHUD(); save();
+  if(currentPanel) renderPanel(currentPanel);
+}
+
+function withdrawInvestment(){
+  if(state.exchangeInvestment < 500000){ toast('حداقل سرمایه برای برداشت سود ۵۰۰,۰۰۰ است'); return; }
+  const profit = Math.round(state.exchangeInvestment * 0.05);
+  state.exchangeProfit += profit;
+  state.coins += profit;
+  toast(`💰 ${fmt(profit)} تومان سود برداشت شد`);
+  updateHUD(); save();
+  if(currentPanel) renderPanel(currentPanel);
+}
+
+function buyProperty(){
+  if(state.coins < 1500000){ toast('موجودی کافی نیست'); return; }
+  state.coins -= 1500000;
+  state.properties++;
+  toast(`🏠 یک ملک جدید خریدید (مجموع: ${fmt(state.properties)})`);
+  updateHUD(); save();
+  if(currentPanel) renderPanel(currentPanel);
+}
+
+function sellProperty(){
+  if(state.properties <= 0){ toast('ملکی برای فروش ندارید'); return; }
+  state.properties--;
+  state.coins += 1800000;
+  toast(`💰 یک ملک به مبلغ ${fmt(1800000)} فروختید`);
+  updateHUD(); save();
+  if(currentPanel) renderPanel(currentPanel);
+}
+
+function upgradeProperty(){
+  const cost = 600000 * state.propertyLevel;
+  if(state.coins < cost){ toast(`نیاز به ${fmt(cost)} تومان`); return; }
+  state.coins -= cost;
+  state.propertyLevel++;
+  state.propertyIncome = Math.round(state.propertyIncome * 1.4);
+  toast(`⬆️ قلعه املاک ارتقا یافت! درآمد هر ملک: ${fmt(state.propertyIncome)}`);
+  updateHUD(); save();
+  if(currentPanel) renderPanel(currentPanel);
+}
+
+function increaseProduction(){
+  if(state.coins < 300000){ toast('موجودی کافی نیست'); return; }
+  state.coins -= 300000;
+  state.factoryStock += 1000;
+  toast(`🏭 تولید +۱۰۰۰ افزایش یافت (مجموع: ${fmt(state.factoryStock)})`);
+  updateHUD(); save();
+  if(currentPanel) renderPanel(currentPanel);
+}
+
+function upgradeFactory(){
+  const cost = 900000 * state.factoryLevel;
+  if(state.coins < cost){ toast(`نیاز به ${fmt(cost)} تومان`); return; }
+  state.coins -= cost;
+  state.factoryLevel++;
+  state.factoryIncome = Math.round(state.factoryIncome * 1.45);
+  toast(`⬆️ کارخانه ارتقا یافت! درآمد: ${fmt(state.factoryIncome)} / ساعت`);
+  updateHUD(); save();
+  if(currentPanel) renderPanel(currentPanel);
+}
+
+function upgradeExchange(){
+  if(state.coins < 800000){ toast('موجودی کافی نیست'); return; }
+  state.coins -= 800000;
+  state.exchangeInvestment += 500000;
+  toast(`📈 قلعه بورس ارتقا یافت (+۵۰۰,۰۰۰ سرمایه)`);
+  updateHUD(); save();
+  if(currentPanel) renderPanel(currentPanel);
+}
+
+function claimMission(id, reward){
+  if(state.missionsDone.includes(id)) return;
+  state.missionsDone.push(id);
+  state.coins += reward;
+  toast(`🎯 جایزه ${fmt(reward)} تومان دریافت شد`);
+  updateHUD(); save();
+  if(currentPanel) renderPanel(currentPanel);
+}
+
+function buyEnergyPack(){
+  if(state.gems < 10){ toast('الماس کافی نیست'); return; }
+  state.gems -= 10;
+  state.energy = Math.min(state.maxEnergy, state.energy + 30);
+  toast('⚡ +۳۰ انرژی');
+  updateHUD(); save();
+  if(currentPanel) renderPanel(currentPanel);
+}
+
+function buyVIP(){
+  if(state.gems < 100){ toast('الماس کافی نیست'); return; }
+  state.gems -= 100;
+  state.level++;
+  toast(`👑 VIP ارتقا یافت! لول: ${state.level}`);
+  updateHUD(); save();
+  if(currentPanel) renderPanel(currentPanel);
+}
+
+function resetGame(){
+  if(!confirm('آیا مطمئنید؟ همه پیشرفت پاک می‌شود.')) return;
+  localStorage.removeItem(SAVE_KEY);
+  location.reload();
+}
+
+/* راه‌اندازی */
+function init(){
+  if(!checkOnline()) return;
+  load();
+  applyPassiveIncome();
+  buildHotspots();
+  updateHUD();
+  setInterval(updatePrices, TICK_MS);
+  setInterval(() => {
+    updateContestTimer();
+  }, 1000);
+  setInterval(() => {
+    applyPassiveIncome();
+    updateHUD();
+    save();
+  }, 60000);
+}
+init();
+</script>
+</body>
+</html>
